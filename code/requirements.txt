@@ -1,0 +1,10 @@
+geopandas
+shapely
+pyproj
+rasterio
+scipy
+pandas
+numpy
+matplotlib
+requests
+pyarrow

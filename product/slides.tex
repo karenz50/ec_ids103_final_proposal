@@ -1,0 +1,268 @@
+% paving kenya, proposal presentation
+% shares figures/ and refs.bib with proposal.tex
+% speaker notes live in \note{}, show them with \setbeameroption{show notes}
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage[round]{natbib}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\bibliographystyle{plainnat}
+\input{figures/numbers.tex}
+\newcommand{\MA}{\mathrm{MA}}
+
+% theme
+\usetheme{default}
+\definecolor{accent}{RGB}{31,94,153}
+\definecolor{warm}{RGB}{204,85,0}
+\definecolor{muted}{RGB}{110,110,110}
+\setbeamercolor{structure}{fg=accent}
+\setbeamercolor{frametitle}{fg=accent}
+\setbeamercolor{title}{fg=accent}
+\setbeamercolor{alerted text}{fg=warm}
+\setbeamerfont{frametitle}{series=\bfseries,size=\Large}
+\setbeamerfont{title}{series=\bfseries,size=\LARGE}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}{\color{accent}\raisebox{0.15ex}{\scriptsize$\blacktriangleright$}}
+\setbeamertemplate{itemize subitem}{\color{muted}--}
+\setbeamertemplate{footline}{%
+  \hfill{\scriptsize\color{muted}\insertframenumber\,/\,\inserttotalframenumber}\hspace{1.2em}\vspace{1ex}}
+\setbeamertemplate{frametitle}{\vspace{0.6ex}\insertframetitle\par\vspace{-0.4ex}%
+  {\color{accent!25}\rule{\textwidth}{0.6pt}}}
+\newcommand{\takeaway}[1]{\vfill{\color{accent}\rule{\linewidth}{0.4pt}}\\[-0.3ex]\textbf{#1}}
+\newcommand{\src}[1]{{\scriptsize\color{muted}#1}}
+
+\title{Paving Kenya}
+\subtitle{Road Upgrades, Market Access, and Forests, 2010--2024}
+\author{Karen Zhou}
+\institute{EC/IDS 103}
+\date{December 7, 2026}
+
+\begin{document}
+
+\begin{frame}[plain]
+\titlepage
+\note{\textbf{[0:00--0:20]} Introduce yourself and the one-line pitch: Kenya has paved a lot of road since 2010.
+Did it buy growth, did it cost forest, and could the same money have been spent better?}
+\end{frame}
+
+\begin{frame}{Why Kenya's roads?}
+\begin{columns}[T,onlytextwidth]
+\column{0.55\textwidth}
+\begin{block}{Research question}
+\small
+Did Kenya's 2010--24 road paving raise local economic activity at the expense of forest cover, and where?\\[0.5ex]
+Could the same budget, spent on different roads, have produced more growth with less forest loss?
+\end{block}
+\vspace{1ex}
+\begin{itemize}\setlength{\itemsep}{5pt}
+\item Since 2010: large scale paving, mostly debt financed
+\item Graff (2024): African road networks are \alert{spatially inefficient}; same budget on different
+roads would raise welfare
+\item Roads and deforestation: evidence is \alert{mixed} across countries
+\end{itemize}
+\column{0.42\textwidth}
+\vspace{-2ex}
+\centering
+\includegraphics[height=0.72\textheight]{figures/fig1_network_map.pdf}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Problem 1: OpenStreetMap records edits}
+\begin{columns}[T,onlytextwidth]
+\column{0.50\textwidth}
+\centering
+\includegraphics[width=\linewidth,trim=0 142 262 0,clip]{figures/fig2_road_panel.pdf}
+\column{0.47\textwidth}
+\begin{itemize}\setlength{\itemsep}{6pt}
+\item Upgrade means surface tag changes unpaved to paved
+  \begin{itemize}
+  \item \UPkm\,km found: \UPkmEarly\,km dated 2010--20, \UPkmLate\,km dated 2021--24
+  \item Window runs to 2024, late edit may be 2010s paving
+  \end{itemize}
+\item Mapped length grew 10.6k to 46k\,km, volunteers adding roads that already existed
+\item Edit date is not paving date and many upgrades are never tagged
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Checking OSM against satellite imagery}
+\begin{columns}[T,onlytextwidth]
+\column{0.50\textwidth}
+\centering
+\includegraphics[height=0.47\textheight,trim=270 142 0 0,clip]{figures/fig2_road_panel.pdf}\\[0.3ex]
+\includegraphics[width=0.95\linewidth,trim=0 0 0 232,clip]{figures/fig2_road_panel.pdf}
+\column{0.47\textwidth}
+\small
+\begin{itemize}\setlength{\itemsep}{3pt}
+\item Asphalt dark in Landsat infrared, dirt/gravel bright
+\item 269 random 2\,km segments, road vs.\ land 60--150\,m beside it, 2010 vs 2024
+\item Classifier matches current OSM tags \SATacc\% out of sample
+\item OSM is wrong in both directions
+  \begin{itemize}
+  \item only \SATcand\% of recorded upgrades are confirmed
+  \item \SATmissed\% paved, no change roads look newly paved
+  \end{itemize}
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{From roads to market access}
+\begin{columns}[T,onlytextwidth]
+\column{0.40\textwidth}
+\centering
+\includegraphics[height=0.66\textheight,trim=0 0 340 0,clip]{figures/fig3_ma_change.pdf}
+\column{0.57\textwidth}
+\vspace{-2ex}
+\[
+\MA_i=\sum_{j\neq i}\frac{\text{Pop}_j}{(1+\text{hours}_{ij})^{\theta}}
+\]
+\small
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item 5\,km grid, $N=23{,}462$ cells; paved roads twice as fast as unpaved
+\item Compare 2024 network with a 2010 network where upgrades are undone
+\end{itemize}
+\vspace{0.5ex}
+{\footnotesize
+\begin{tabular}{@{}lr@{}}
+\toprule
+Road panel & avg $\Delta\log\MA$ ($\theta=3.8$) \\
+\midrule
+OSM upgrades, 2010--24 & \MAtag \\
+Only upgrades dated 2010--20 & 0.010 \\
++ missed upgrades (satellite)$^a$ & \alert{\MAsat} \\
+Naive OSM panel & \alert{\MAosm} \\
+\bottomrule
+\end{tabular}}\\[0.3ex]
+\src{$^a$ OSM change scaled by share of missed upgrades in satellite sample}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Problem 2: outcomes, and what they show}
+\centering
+\includegraphics[width=\textwidth,height=0.46\textheight,keepaspectratio]{figures/fig4_outcomes.pdf}
+\small
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+Measuring forest
+\begin{itemize}
+\item Hansen counts plantation harvest as loss; method change (dense loss \HANseventeen\ to \HANtwentyone\,km$^2$/yr)
+\item ESA CCI says tree cover \alert{rose}, \CCItreeA\% to \CCItreeB\% $\Rightarrow$ track several outcomes
+\end{itemize}
+\column{0.48\textwidth}
+Near upgrades vs.\ $>$100\,km away
+\begin{itemize}
+\item Nightlights, built area grew faster; population grew \alert{more slowly}
+\item Forest did relatively worse in both measures; they disagree on whether it was lost
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Why near vs far isn't the causal effect}
+\footnotesize
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}p{0.22\textwidth}p{0.55\textwidth}p{0.18\textwidth}@{}}
+\toprule
+Source & Mechanism & Bias \\
+\midrule
+\textbf{Road placement} & Paving where growth is expected & up \\
+ & Security roads (A2) through poor, dry areas & down \\
+\textbf{Measurement error} & Missed / misdated upgrades & toward zero \\
+ & Plantation harvests next to roads counted as loss & forest effect up \\
+\midrule
+\textbf{Spillovers:} trade & Connected places take business from neighbours & local too large \\
+\quad migration & People move toward new roads & local too large \\
+\quad network & Distant places also benefit from a paved road & toward zero \\
+\quad forest leakage & Clearing moves elsewhere & net loss overstated \\
+\bottomrule
+\end{tabular}
+\vspace{0.5ex}
+\small
+\begin{itemize}
+\item Population more slowly near upgrades
+\item Using market access as treatment absorbs network spillovers
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Why roads sometimes clear forest and sometimes don't}
+Farmer clears a plot if
+\[
+\underbrace{\text{crop price}_i(\MA_i)\times\text{yield}}_{\text{farm revenue}}
+\;-\;\underbrace{\text{wage}_i(\MA_i)\times\text{labor}}_{\text{farm cost}}
+\;>\;\underbrace{\text{value of standing forest}_i}_{\text{incl.\ penalties if protected}}
+\]
+\vspace{-1ex}
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+Higher $\MA$ raises both
+\begin{itemize}
+\item crop prices $\Rightarrow$ more clearing
+\item local wages $\Rightarrow$ less clearing
+\end{itemize}
+\column{0.48\textwidth}
+Predictions
+\begin{itemize}
+\item More clearing: good farmland, unprotected forest, road opens new access
+\item Little or none: near towns; roads already passable before paving
+\end{itemize}
+\end{columns}
+
+\end{frame}
+
+\begin{frame}{Design: IV in long differences}
+\[
+\Delta Y_i=\beta\,\Delta\log\MA_i+\gamma\,\big(\Delta\log\MA_i\times H_i\big)+\text{controls}_i+\varepsilon_i
+\]
+\begin{columns}[T,onlytextwidth]
+\column{0.58\textwidth}
+\small
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item $\Delta Y_i$: 2010--24 change in an outcome 
+\item $H_i$: forest frontier, near a city, \ldots\, $\gamma$ tests model
+\item Controls: county FE, 2010 conditions; Conley SEs
+\item Instrument: $Z_i$ = MA gain from straight lines between major towns; drop cells
+$<$25\,km from town
+\item First stage: $\hat\pi=\FSb$, $F=\FSF$ 
+\item Not balanced: high-$Z_i$ cells had lower 2010 population $\Rightarrow$ controls + pre-trend checks
+\end{itemize}
+\column{0.38\textwidth}
+\centering
+\includegraphics[height=0.59\textheight,trim=170 0 170 0,clip]{figures/fig3_ma_change.pdf}\\
+
+\end{columns}
+\end{frame}
+
+\begin{frame}{Policy question: same budget, different roads}
+Choose segments to pave, $x_e\in\{0,1\}$, to maximise
+\[
+\sum_i\Big[\underbrace{\text{Pop}_i\,\hat\beta_{\text{econ}}\,\Delta\log\MA_i(x)}_{\text{economic gain}}
+-\lambda\,\underbrace{\hat\beta_{\text{forest}}\,\Delta\log\MA_i(x)\,\text{Forest}_i}_{\text{forest loss}}\Big]
+\]
+\[
+\text{subject to}\quad \textstyle\sum_e x_e\,\text{km}_e\;\le\;\text{km Kenya actually paved}
+\]
+\begin{itemize}\setlength{\itemsep}{6pt}
+\item $\lambda$: how much society values forest relative to growth
+\item Solve for many $\lambda$, best attainable growth--forest frontier
+\item Measure how far Kenya's actual roads sit from that frontier
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Summary and next steps}
+\textbf{So far:} the road panel drives the answer, and forest measures disagree, so measurement comes first.
+\vspace{2ex}
+
+\textbf{Next}
+\begin{enumerate}\setlength{\itemsep}{4pt}
+\item Classify every main road; Sentinel-2 to date upgrades; hand label unclear cases
+\item Add protected area status
+\item Estimate IV with heterogeneity; pretrend checks
+\item Solve reallocation problem
+\end{enumerate}
+\vspace{5ex}
+\centering
+{\Large\color{accent}\textbf{Thank you!}}
+
+\end{frame}
+
+\end{document}

@@ -1,0 +1,223 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,booktabs,float}
+\usepackage[round]{natbib}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{6pt}{2pt}{\normalfont\normalsize\bfseries}}
+\setcounter{secnumdepth}{0}
+\long\def\@makecaption#1#2{\vskip 4pt{\small\textbf{#1.} #2\par}\vskip 4pt}
+\makeatother
+\let\oldenumerate\enumerate
+\renewcommand{\enumerate}{\oldenumerate\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}\setlength{\topsep}{2pt}}
+\let\olditemize\itemize
+\renewcommand{\itemize}{\olditemize\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}\setlength{\topsep}{2pt}}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+\bibliographystyle{plainnat}
+\newcommand{\MA}{\mathrm{MA}}
+\input{figures/numbers.tex}
+
+\begin{document}
+
+\begin{center}
+{\large\bfseries Paving Kenya: Road Upgrades, Market Access, and Forests 2010--2024}\\[4pt]
+EC/IDS 103 Proposal \quad$\cdot$\quad Karen Zhou \quad$\cdot$\quad \today
+\end{center}
+\vspace{-4pt}\hrule\vspace{4pt}
+
+\section{1. Context and policy motivation}
+Since 2010, Kenya has paved roads on a large scale, mostly with borrowed money, in places like the Northern
+Corridor, the roads north to Isiolo and Moyale, and many rural areas. Some of these roads pass near the Mau,
+Mt.~Kenya, and coastal forests. \citet{graff2024} shows that African road networks are spatially inefficient; the
+same budget would raise welfare if spent on different roads. If paving raises incomes but also leads to forest
+clearing, then which roads get paved matters for both. Evidence from other countries is mixed in that some roads
+cause clearing while others do not. Two data problems hold research back, as there doesn't exist a reliable record of when
+African roads were paved, and the standard forest dataset does not measure deforestation directly. The goal of this project is to build a validated paving record for Kenya.
+
+\section{2. Research question}
+Did Kenya's 2010--2024 road paving raise local economic activity at the expense of forest cover, and where?
+Could the same budget, spent on different roads, have produced more growth with less forest loss?
+
+\section{3. Data and descriptive facts}
+\textbf{(a) Road panel} 
+
+I combine two sources to determine which roads were paved, and when they were paved.
+
+\textbf{OpenStreetMap (OSM) edit history.} I downloaded every edit to Kenya's main roads (46{,}182 km today). A road
+counts as upgraded if its surface tag changes from unpaved to paved. This finds \UPkm{}\,km of upgrades
+(\UPkmEarly{}\,km dated 2010--20 and \UPkmLate{}\,km dated 2021--24). However, OSM records when someone
+edited the road and not when it was built. Mapped roads grew from 10.6k to 46k\,km over 2010--25, mostly because
+volunteers added roads that already existed (Fig.~\ref{fig:panel}a and b).
+
+\textbf{Why the window runs to 2024, not 2020.} First, OSM tags lag construction. More than half of the recorded
+upgrades (\UPkmLate{} of \UPkm{}\,km) are dated 2021--24, and an edit dated 2022 may describe a road paved in 2015.
+A 2020 cutoff cannot tell a late edit from new paving, so it would drop real 2010s upgrades. Second, the satellite
+check below compares Landsat images from 2009--11 with images from 2023--24, so it shows whether a road was paved at
+some point in that window, not in which year. Third, long differences to 2024 give outcomes time to respond, and
+nightlights and Hansen loss run through 2024. As a robustness check I keep a panel that counts only changes dated
+2010--20; it roughly halves the market access gain (Table~\ref{tab:ma}).
+
+\textbf{Satellite check (done for a sample).} Asphalt looks dark in Landsat's shortwave infrared bands. For a
+stratified random sample of 269 road segments, each 2\,km long (Fig.~\ref{fig:map}), I measured the contrast between
+pixels on the road and pixels 60 to 150\,m away across six Landsat bands and two indices for vegetation and bare
+soil. I also included on-road reflectance in the two shortwave infrared bands. I fit an L2-regularized logistic
+regression using the 2024 imagery for 140 segments labeled by current OSM tags (70 paved with no recorded change
+and 70 unpaved). In five-fold cross-validation, the model agrees with held-out OSM tags \SATacc\% of the time.
+I then refit the model on all 140 labeled segments and applied it to both the 2010 and 2024 imagery. I count a
+segment as a likely upgrade if its estimated probability of being paved rises from below 0.5 to at least 0.5.
+The check shows that
+OSM is unreliable in both directions (Fig.~\ref{fig:panel}c through g):
+\begin{itemize}
+\item Only \SATcand\% of OSM's recorded upgrades look unpaved in 2010 and paved in 2024.
+\item \SATmissed\% of roads tagged paved with \emph{no} recorded change look like they were paved after 2010. The
+false positive rate on roads that are still unpaved is \SATfp\%, so OSM probably misses about a fifth of upgrades.
+\end{itemize}
+Next steps are to run the classifier on every main road, add sharper Sentinel 2 images (from 2016) to find the year, and hand label the unclear cases. 
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.42\textwidth]{figures/fig1_network_map.pdf}
+\caption{Kenya's main roads from OSM (2025): roads with a recorded unpaved to paved change, other
+paved and unpaved roads, straight line corridors, and sampled segments.}
+\label{fig:map}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig2_road_panel.pdf}
+\caption{Building the road panel, (a) OSM road length by surface tag; (b) length of
+recorded unpaved to paved changes by year; (c) classifier's probability that each sampled segment is paved, in 2010
+(horizontal axis) and 2024 (vertical axis); top left corner contains paved between 2010 and 2024; (d) through (g)
+example Landsat images where asphalt looks dark and dirt looks bright}
+\label{fig:panel}
+\end{figure}
+
+\textbf{(b) Market access} 
+
+Market access measures how many people a place can reach cheaply by road
+\citep{donaldson2016}. For each 5\,km grid cell $i$ ($N=23{,}462$):
+\[
+\MA_i=\sum_{j\neq i}\frac{\text{Pop}_j}{(1+\text{hours}_{ij})^{\theta}},
+\]
+which is the population of every other cell $j$, discounted by the travel time to get there. A larger $\theta$ means
+distance matters more. Travel times come from the OSM shapefile, with paved roads twice as fast as unpaved ones.
+I compare the 2024 network with a 2010 network in which the upgrades are undone.
+\begin{itemize}
+\item Using upgrades recorded in OSM, market access rises by about \MAtag{} log points on average. The gains are
+concentrated along the A2 to Moyale and in the west (Fig.~\ref{fig:ma}a).
+\item This depends heavily on the road panel (Table~\ref{tab:ma}). Adding the upgrades OSM misses roughly
+doubles the gain and treating OSM as if it were a true history gives an increase over 100 times too large.
+\end{itemize}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_ma_change.pdf}
+\caption{Change in log market access ($\theta=3.8$) (a) actual upgrades recorded in OSM; (b) straight
+line corridors added to the 2010 network; (c) naive OSM panel}
+\label{fig:ma}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\resizebox{\textwidth}{!}{\input{figures/table1_ma.tex}}
+\caption{Change in log market access, 2010 to 2024, under different assumptions \\$^a$Change recorded in OSM,
+scaled up by share of missed upgrades found in satellite sample}
+\label{tab:ma}
+\end{table}
+
+\textbf{(c) Choosing outcome measures} 
+
+The usual forest measure, Hansen tree cover loss
+\citep{hansen2013}, has problems in Kenya. It counts the harvest of pine and eucalyptus plantations as loss, does not
+count regrowth, and misses the thinning of dry woodland. It is also inconsistent over time, as dense forest loss falls
+from \HANseventeen{}\,km$^2$/year in 2017--20 to \HANtwentyone{} in 2021--22 partly because the method changed
+(Fig.~\ref{fig:out}a). A second land cover product, ESA CCI, says Kenya's tree cover rose from \CCItreeA\% to
+\CCItreeB\% over 2010--20. I thus track several outcomes:
+\begin{itemize}
+\item \textbf{Forest and land use:} Hansen loss in all forest and in dense forest only, ESA CCI tree and cropland
+shares, and share of forest converted to cropland
+\item \textbf{Economic activity:} nightlights, built area (GHSL), and population (WorldPop)
+\end{itemize}
+Nightlights and Hansen cover 2010--24. The versions of population, built area, and ESA CCI I use exist for 2010 and
+2020 only, so for those outcomes the change is measured over 2010--20.
+
+\textbf{Descriptive facts} (Fig.~\ref{fig:out}b and c). Near upgraded roads, nightlights and built area grew much
+faster than in places more than 100\,km away, but population grew more slowly. Hansen shows more dense forest
+loss within 35\,km of an upgrade. ESA CCI shows tree cover growing everywhere, but less near roads. The two forest
+measures agree that forests did relatively worse near roads, but they disagree on whether forest was actually lost.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_outcomes.pdf}
+\caption{(a) Hansen yearly tree cover loss in Kenya at three canopy cutoffs; (b) and (c) outcomes by distance to nearest upgraded road, compared with cells more than
+100\,km away (means with 95\% CIs)}
+\label{fig:out}
+\end{figure}
+
+\section{4. Causal problem}
+Comparing places near and far from paved roads will not give the causal effect, for several reasons.
+
+\textbf{Where roads go is not random.} The government may pave where it expects growth, which biases effects. Security roads like the A2 cross poor, dry areas, which biases them in the opposite direction.
+
+\textbf{Measurement error.} Missed or misdated upgrades bias effects toward zero. Hansen's error biases the
+forest effect, because plantations are next to roads and their harvests show up as loss caused by roads.
+
+\textbf{Spatial spillovers.} Roads also affect places that were not paved
+\begin{itemize}
+\item \textbf{Trade.} Better connected places can take business from nearby places. Comparison areas then look worse,
+so estimated local gain is too large and national gain is smaller.
+\item \textbf{Migration and sorting.} If people move toward new roads, nightlights there rise partly because people
+relocated, so the local effect is too large. The data argue against this as population grew
+more slowly near upgrades (Fig.~\ref{fig:out}b).
+\item \textbf{Network effects.} Paving one road also helps distant places that use it, so untreated areas are
+partly treated. This biases simple comparisons of near and far places toward zero. Using market access as the
+treatment captures these gains.
+\item \textbf{Forest leakage.} If clearing just moves from areas near roads to elsewhere, local estimates overstate net forest loss.
+\end{itemize}
+
+\section{5. Causal design and model proposal}
+\textbf{(a) Simple model of when roads cause forest loss.} A farmer clears a forest plot if farming
+pays more than leaving it
+\[
+\underbrace{\text{crop price}_i(\MA_i)\times\text{yield}}_{\text{farm revenue}}
+\;-\;\underbrace{\text{wage}_i(\MA_i)\times\text{labor needed}}_{\text{farm cost}}
+\;>\;\underbrace{\text{value of standing forest}_i}_{\text{incl.\ penalties if protected}}
+\]
+A paved road raises market access, which raises both crop prices (more clearing) and local wages (farm labor
+gets more expensive, so less clearing). Paving should cause more clearing
+where land is good for farming, forest is unprotected, and the road opens new access. It should cause little or none
+near towns, where the higher wages dominate, and on roads that were already passable before paving, which describes
+most of Kenya's road upgrades.
+
+\textbf{(b) Estimating the effect of market access.} For each cell $i$, I regress the 2010--24
+change in an outcome on the change in market access
+\[
+\Delta Y_i=\beta\,\Delta\log\MA_i+\gamma\,\big(\Delta\log\MA_i\times H_i\big)+\text{controls}_i+\varepsilon_i 
+\]
+$\Delta Y_i$ is change in an outcome (nightlights, built area, or a forest measure; 2010--20 for population, built
+area, and ESA CCI). $\beta$ is effect of
+better market access. $H_i$ is places the model says should differ, such as cells at the forest frontier or
+cells near a city, so $\gamma$ tests the model. Controls are county fixed effects and 2010 conditions (nightlights,
+population, forest, slope, and rainfall). Standard errors allow for spatial correlation.
+
+\textbf{Instrument.} Market access changed partly because of choices I can't observe. Following
+\citet{faber2014}, I instrument it with $Z_i$, the market access gain cell $i$ would get if planners had
+simply connected major towns with straight lines (Fig.~\ref{fig:ma}b). Straight lines reflect geography rather than local
+growth prospects. Cells within 25\,km of a town are dropped. The first stage is $\Delta\log\MA_i=\pi Z_i+\text{controls}_i$. A raw check gives $\hat\pi=\FSb$ ($F=\FSF$), so the instrument is strong. It is not balanced, though, as cells with
+higher $Z_i$ had smaller populations in 2010, so population controls and checks of trends before 2010 are needed.
+
+\textbf{(c) Policy design: reallocating the paving budget.} Let $x_e=1$ if road segment $e$ is paved. I choose which
+segments to pave to maximize
+\[
+\sum_i\Big[\underbrace{\text{Pop}_i\,\hat\beta_{\text{econ}}\,\Delta\log\MA_i(x)}_{\text{economic gain}}
+-\lambda\,\underbrace{\hat\beta_{\text{forest}}\,\Delta\log\MA_i(x)\,\text{Forest}_i}_{\text{forest loss}}\Big]
+\]
+subject to total km paved being no more than the km Kenya actually paved. $\lambda$ is how much society values forest relative to growth. I solve this for many values of $\lambda$, trace
+out the best possible trade off between growth and forest, and see how far Kenya's actual roads fall from it.
+
+\bibliography{refs}
+
+\end{document}

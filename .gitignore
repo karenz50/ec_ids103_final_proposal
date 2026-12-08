@@ -1,0 +1,22 @@
+# local environment
+.venv/
+__pycache__/
+.DS_Store
+.Rhistory
+
+# raw and derived data, rebuilt by code/01 to 04
+data/
+
+# latex build files
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.nav
+*.out
+*.snm
+*.toc
+*.vrb
+*.synctex.gz
